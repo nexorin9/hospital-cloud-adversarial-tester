@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        :root {
+            --severity-low: #22c55e;
+            --severity-medium: #eab308;
+            --severity-high: #f97316;
+            --severity-critical: #ef4444;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f9fafb;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: var(--text-primary);
+            line-height: 1.6;
+            background: var(--bg-primary);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            border-bottom: 3px solid var(--text-primary);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .meta-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .meta-label {
+            font-weight: 600;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        .summary-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .summary-card .label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .severity-critical .value { color: var(--severity-critical); }
+        .severity-high .value { color: var(--severity-high); }
+        .severity-medium .value { color: var(--severity-medium); }
+        .severity-low .value { color: var(--severity-low); }
+
+        section {
+            margin-bottom: 2rem;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            border-left: 4px solid var(--text-primary);
+            padding-left: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 0.75rem;
+            text-align: left;
+        }
+
+        th {
+            background: var(--bg-secondary);
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background: #fafafa;
+        }
+
+        .severity-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .severity-badge.low { background: var(--severity-low); }
+        .severity-badge.medium { background: var(--severity-medium); color: var(--text-primary); }
+        .severity-badge.high { background: var(--severity-high); }
+        .severity-badge.critical { background: var(--severity-critical); }
+
+        .gap-row-critical { background-color: #fef2f2 !important; }
+        .gap-row-high { background-color: #fffbeb !important; }
+        .gap-row-medium { background-color: #fefce8 !important; }
+
+        .priority-badge {
+            display: inline-block;
+            padding: 0.125rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .priority-badge.P0_CRITICAL { background: #dc2626; color: white; }
+        .priority-badge.P1_HIGH { background: #f97316; color: white; }
+        .priority-badge.P2_MEDIUM { background: #eab308; color: var(--text-primary); }
+        .priority-badge.P3_LOW { background: #6b7280; color: white; }
+
+        .recommendation-item {
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: white;
+        }
+
+        .recommendation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .recommendation-title {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .recommendation-meta {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .steps-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .steps-list li {
+            padding: 0.5rem 0;
+            border-bottom: 1px dashed var(--border-color);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .steps-list li:last-child {
+            border-bottom: none;
+        }
+
+        .steps-list .step-hours {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .score-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .score-item {
+            text-align: center;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 0.5rem;
+        }
+
+        .score-item .score-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .score-item .score-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        footer {
+            margin-top: 3rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        @media print {
+            body {
+                font-size: 12px;
+            }
+
+            .container {
+                max-width: 100%;
+                padding: 1rem;
+            }
+
+            .summary-cards {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 0.5rem;
+            }
+
+            .summary-card {
+                padding: 0.75rem;
+            }
+
+            .summary-card .value {
+                font-size: 1.5rem;
+            }
+
+            section {
+                page-break-inside: avoid;
+            }
+
+            h2 {
+                page-break-before: auto;
+            }
+
+            table {
+                font-size: 0.8rem;
+            }
+
+            th, td {
+                padding: 0.4rem;
+            }
+
+            footer {
+                page-break-before: always;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>{{ title }}</h1>
+            <div class="meta-info">
+                <div class="meta-item">
+                    <span class="meta-label">场景：</span>
+                    <span>{{ scenario_name }}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">演练ID：</span>
+                    <span>{{ drill_id }}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">开始时间：</span>
+                    <span>{{ start_time }}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">持续时间：</span>
+                    <span>{{ duration_minutes }} 分钟</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div class="value">{{ total_gaps }}</div>
+                <div class="label">漏洞总数</div>
+            </div>
+            <div class="summary-card severity-critical">
+                <div class="value">{{ critical_gaps }}</div>
+                <div class="label">严重漏洞</div>
+            </div>
+            <div class="summary-card">
+                <div class="value">{{ total_recommendations }}</div>
+                <div class="label">整改建议</div>
+            </div>
+            <div class="summary-card {% if overall_score >= 80 %}severity-low{% elif overall_score >= 60 %}severity-medium{% elif overall_score >= 40 %}severity-high{% else %}severity-critical{% endif %}">
+                <div class="value">{{ overall_score }}</div>
+                <div class="label">综合评分</div>
+            </div>
+        </div>
+
+        <section id="gaps">
+            <h2>漏洞清单</h2>
+            {% if gaps and gaps|length > 0 %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Gap ID</th>
+                        <th>规则ID</th>
+                        <th>严重程度</th>
+                        <th>类别</th>
+                        <th>描述</th>
+                        <th>整改建议</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for gap in gaps %}
+                    <tr class="gap-row-{% if gap.severity >= 4 %}critical{% elif gap.severity == 3 %}high{% elif gap.severity == 2 %}medium{% else %}low{% endif %}">
+                        <td>{{ gap.gap_id }}</td>
+                        <td>{{ gap.rule_id }}</td>
+                        <td>
+                            {% if gap.severity >= 4 %}
+                            <span class="severity-badge critical">严重</span>
+                            {% elif gap.severity == 3 %}
+                            <span class="severity-badge high">高</span>
+                            {% elif gap.severity == 2 %}
+                            <span class="severity-badge medium">中</span>
+                            {% else %}
+                            <span class="severity-badge low">低</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ gap.category }}</td>
+                        <td>{{ gap.description }}</td>
+                        <td>{{ gap.remediation }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-message">未发现漏洞，您的演练表现出色！</div>
+            {% endif %}
+        </section>
+
+        <section id="recommendations">
+            <h2>整改建议</h2>
+            {% if recommendations and recommendations|length > 0 %}
+            <div class="recommendations-list">
+                {% for rec in recommendations %}
+                <div class="recommendation-item">
+                    <div class="recommendation-header">
+                        <span class="recommendation-title">
+                            {{ rec.gap_id }} - {{ rec.category }}
+                        </span>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <span class="priority-badge {{ rec.priority }}">{{ rec.priority }}</span>
+                            <span class="recommendation-meta">预计 {{ rec.estimated_hours }} 小时 · {{ rec.owner }}</span>
+                        </div>
+                    </div>
+                    {% if rec.steps and rec.steps|length > 0 %}
+                    <ul class="steps-list">
+                        {% for step in rec.steps %}
+                        <li>
+                            <span>{{ step.description }}</span>
+                            <span class="step-hours">{{ step.estimated_hours }} 小时</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-message">无整改建议</div>
+            {% endif %}
+        </section>
+
+        {% if score_card %}
+        <section id="score-card">
+            <h2>评分卡</h2>
+            <div class="score-overview">
+                <div class="score-item">
+                    <div class="score-value" style="color: {% if score_card.account_management >= 80 %}#22c55e{% elif score_card.account_management >= 60 %}#eab308{% else %}#ef4444{% endif %}">{{ score_card.account_management }}</div>
+                    <div class="score-label">账号管理能力</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value" style="color: {% if score_card.dependency_chain >= 80 %}#22c55e{% elif score_card.dependency_chain >= 60 %}#eab308{% else %}#ef4444{% endif %}">{{ score_card.dependency_chain }}</div>
+                    <div class="score-label">依赖链路冗余</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value" style="color: {% if score_card.degradation_sop >= 80 %}#22c55e{% elif score_card.degradation_sop >= 60 %}#eab308{% else %}#ef4444{% endif %}">{{ score_card.degradation_sop }}</div>
+                    <div class="score-label">降级SOP完备</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-value" style="color: {% if score_card.audit_chain >= 80 %}#22c55e{% elif score_card.audit_chain >= 60 %}#eab308{% else %}#ef4444{% endif %}">{{ score_card.audit_chain }}</div>
+                    <div class="score-label">审计链完整性</div>
+                </div>
+            </div>
+            <div style="text-align: center; padding: 1rem; background: var(--bg-secondary); border-radius: 0.5rem;">
+                <div style="font-size: 1.25rem; font-weight: 700;">综合评分：{{ score_card.overall_score }}</div>
+            </div>
+        </section>
+        {% endif %}
+
+        <section id="events">
+            <h2>原始事件时间线</h2>
+            {% if events and events|length > 0 %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>时间</th>
+                        <th>偏移(小时)</th>
+                        <th>事件类型</th>
+                        <th>描述</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in events %}
+                    <tr>
+                        <td>{{ event.timestamp }}</td>
+                        <td>{{ event.hour_offset }}</td>
+                        <td>{{ event.event_type }}</td>
+                        <td>{{ event.description }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-message">无原始事件记录</div>
+            {% endif %}
+        </section>
+
+        <footer>
+            <p>报告生成时间：{{ generated_at }}</p>
+            <p>Hospital Cloud Adversarial Tester - 医院云端对抗性测试平台</p>
+        </footer>
+    </div>
+</body>
+</html>
